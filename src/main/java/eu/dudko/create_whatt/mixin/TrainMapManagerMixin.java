@@ -9,6 +9,7 @@ import eu.dudko.create_whatt.CreateWhaTTClient;
 import eu.dudko.create_whatt.config.CClient;
 import eu.dudko.create_whatt.config.WhattConfigs;
 import eu.dudko.create_whatt.foundation.ProfileManager;
+import eu.dudko.create_whatt.foundation.WhattData;
 import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -33,15 +34,32 @@ public abstract class TrainMapManagerMixin {
         CClient config = WhattConfigs.client();
         if (!config.showOfflineOwners.get()) return;
 
-        if (trainEntry.ownerName.isBlank()) {
+        String toSave = trainEntry.ownerName;
+
+        if (toSave.isBlank()) {
             ProfileManager.Result ownerProfileResult = ProfileManager.INSTANCE.getProfileResult(train.owner);
+            if (ownerProfileResult.isSuccess()) {
+                toSave = ownerProfileResult.playerName();
+                assert toSave != null;
+            }
             boolean showIcon = config.showOfflineOwnerIcon.get();
             int color = config.offlineOwnerNameColor.get();
 
-            LangBuilder builder = CreateLang.translate("train_map.train_owned_by", ownerProfileResult.getName());
+            Component component = ownerProfileResult.getName();
+            if (!ownerProfileResult.isSuccess()) {
+                String stored = WhattData.STORED_NAMES.getName(train.owner);
+                if (stored != null) {
+                    component = Component.literal(stored);
+                }
+            }
+
+            LangBuilder builder = CreateLang.translate("train_map.train_owned_by", component);
             if (showIcon) builder.add(Component.literal(" \uEF23"));
             builder.color(color);
             builder.addTo(output);
+        }
+        if (!toSave.isBlank()) {
+            WhattData.STORED_NAMES.saveName(train.owner, toSave);
         }
     }
 

@@ -116,6 +116,10 @@ public class ProfileManager {
             return resultType == ResultType.FAILURE && (canQuickRefetch() || canFullRefetch());
         }
 
+        public boolean isSuccess() {
+            return resultType == ResultType.SUCCESS;
+        }
+
     }
 
 
