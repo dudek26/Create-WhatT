@@ -6,6 +6,7 @@
   ],
   "client": [
     "TrainMapManagerMixin",
+    "TrainMapSyncClientMixin",
     "accessor.GuiMapAccessor",
     "accessor.SupportXaeroMinimapAccessor",
     "compat.xaeros.GuiMapMixin",
