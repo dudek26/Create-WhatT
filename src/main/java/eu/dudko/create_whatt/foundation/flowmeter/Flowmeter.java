@@ -60,7 +60,11 @@ public class Flowmeter {
                 throw new RuntimeException(e);
             }
             setUpdating(false);
+            sendNotifications();
         });
+    }
+
+    private static void sendNotifications() {
 
     }
 
