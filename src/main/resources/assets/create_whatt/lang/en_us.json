@@ -8,5 +8,6 @@
   "gui.xaero_whatt_box_open_trains": "Open trains menu",
   "gui.xaero_whatt_box_close_trains": "Close trains menu",
   "create_whatt.train_map.player_not_found": "unknown player",
-  "create_whatt.train_map.player_fetching": "..."
+  "create_whatt.train_map.player_fetching": "...",
+  "create_whatt.commands.clear_stored_names.success": "Successfully cleared stored player names"
 }

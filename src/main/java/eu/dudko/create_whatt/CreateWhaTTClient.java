@@ -1,7 +1,11 @@
 package eu.dudko.create_whatt;
 
 import com.simibubi.create.content.trains.entity.Train;
+import eu.dudko.create_whatt.command.client.ClearStoredNamesCommand;
 import eu.dudko.create_whatt.config.WhattConfigs;
+import eu.dudko.create_whatt.foundation.WhattData;
+import eu.dudko.create_whatt.foundation.scheduler.Scheduler;
+import net.minecraft.commands.Commands;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.bus.api.SubscribeEvent;
@@ -9,6 +13,7 @@ import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.EventBusSubscriber;
 import net.neoforged.fml.common.Mod;
 import net.neoforged.fml.event.lifecycle.FMLLoadCompleteEvent;
+import net.neoforged.neoforge.client.event.ClientPlayerNetworkEvent;
 import net.neoforged.neoforge.client.event.RegisterClientCommandsEvent;
 import net.neoforged.neoforge.client.gui.IConfigScreenFactory;
 
@@ -33,6 +38,7 @@ public class CreateWhaTTClient {
     public CreateWhaTTClient(ModContainer container, IEventBus eventBus) {
         this.container = container;
         eventBus.addListener(this::onLoadComplete);
+        Scheduler.INSTANCE.addTask(CreateWhaTT.id("save_data"), WhattData.createSaveTask());
     }
 
     private void onLoadComplete(FMLLoadCompleteEvent event) {
@@ -44,7 +50,12 @@ public class CreateWhaTTClient {
 
     @SubscribeEvent
     public static void onRegisterClientCommands(RegisterClientCommandsEvent event) {
-//        event.getDispatcher().register(Commands.literal("whatt_client").then(TrainsClientCommand.command()));
+        event.getDispatcher().register(Commands.literal("whatt_client").then(ClearStoredNamesCommand.command()));
+    }
+
+    @SubscribeEvent
+    public static void onLoggingOut(ClientPlayerNetworkEvent.LoggingOut event) {
+        WhattData.save(); // TODO - verify if it works when closing the game
     }
 
 
