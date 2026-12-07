@@ -11,16 +11,21 @@ import java.io.FileReader;
 import java.io.FileWriter;
 
 public class WhattData {
-    public static final File FILE = new File("create_whatt.json");
+    public static final String DIRNAME = CreateWhaTT.ID;
+    private static final File DIR = new File(DIRNAME);
+    private static final File GLOBAL_FILE = new File(DIRNAME, "global.json");
     public static final Gson GSON = new Gson().newBuilder().setPrettyPrinting().create();
 
     public static final StoredNames STORED_NAMES = new StoredNames();
 
     public static void save() {
         try {
+            if (!DIR.isDirectory() && !new File(DIRNAME).mkdir()) {
+                return;
+            }
             JsonObject json = new JsonObject();
             json.add("stored_names", STORED_NAMES.save());
-            FileWriter writer = new FileWriter(FILE);
+            FileWriter writer = new FileWriter(GLOBAL_FILE);
             GSON.toJson(json, writer);
             writer.close();
         } catch (Exception e) {
@@ -29,9 +34,9 @@ public class WhattData {
     }
 
     public static void load() {
-        if (!FILE.exists()) return;
+        if (!GLOBAL_FILE.exists()) return;
         try {
-            JsonObject json = GSON.fromJson(new FileReader(FILE), JsonObject.class);
+            JsonObject json = GSON.fromJson(new FileReader(GLOBAL_FILE), JsonObject.class);
             if (GsonHelper.isObjectNode(json, "stored_names")) {
                 STORED_NAMES.load(json.getAsJsonObject("stored_names"));
             }

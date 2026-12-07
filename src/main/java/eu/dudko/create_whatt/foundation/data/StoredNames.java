@@ -8,6 +8,7 @@ import eu.dudko.create_whatt.foundation.WhattData;
 import javax.annotation.Nullable;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Objects;
 import java.util.UUID;
 
 public class StoredNames {
@@ -38,13 +39,15 @@ public class StoredNames {
     }
 
     public void saveName(UUID uuid, String name) {
-        names.put(uuid, name);
-        WhattData.save();
+        String old = names.put(uuid, name);
+        if (!Objects.equals(old, name)) {
+            WhattData.save();
+        }
     }
 
     @Nullable
     public String getName(UUID uuid) {
         return names.get(uuid);
     }
-
+    
 }
