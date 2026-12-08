@@ -1,8 +1,12 @@
+import dev.ithundxr.silk.ChangelogText
+
 plugins {
     id 'java-library'
     id 'maven-publish'
     id 'net.neoforged.moddev' version '2.0.144'
     id 'idea'
+    id "dev.ithundxr.silk" version "0.11.16"
+    id "me.modmuss50.mod-publish-plugin" version "2.2.1"
 }
 
 tasks.named('wrapper', Wrapper).configure {
@@ -125,6 +129,45 @@ var generateModMetadata = tasks.register("generateModMetadata", ProcessResources
 }
 sourceSets.main.resources.srcDir generateModMetadata
 neoForge.ideSyncTask generateModMetadata
+
+def githubRelease = providers.environmentVariable("GITHUB_RELEASE").getOrElse("false").toBoolean()
+def curseforgeRelease = providers.environmentVariable("CURSEFORGE_RELEASE").getOrElse("false").toBoolean()
+def modrinthRelease = providers.environmentVariable("MODRINTH_RELEASE").getOrElse("false").toBoolean()
+
+publishMods {
+    type = release_type.equalsIgnoreCase("stable") ? STABLE : release_type.equalsIgnoreCase("beta") ? BETA : ALPHA
+    changelog = ChangelogText.getChangelogText(rootProject).toString().split(":", 3)[2]
+    displayName = "Create: Whatt v${mod_version} for mc${minecraft_version}"
+    version = "${mod_version}-mc${minecraft_version}"
+    file = jar.archiveFile
+    modLoaders.add("neoforge")
+
+    github {
+        accessToken = providers.environmentVariable("GITHUB_TOKEN")
+        repository = "dudek26/Create-WhatT"
+        commitish = providers.environmentVariable("BRANCH_NAME")
+        tagName = "mc${minecraft_version}/v${mod_version}"
+        dryRun = !githubRelease
+    }
+
+    curseforge {
+        accessToken = providers.environmentVariable("CURSEFORGE_TOKEN")
+        projectId = "1861636"
+        dryRun = !curseforgeRelease
+        client = true
+        requires("create")
+        optional("xaeros-world-map")
+    }
+
+    modrinth {
+        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+        projectId = "9qGUwWe8"
+        dryRun = !modrinthRelease
+        environment = CLIENT_ONLY
+        requires("create")
+        optional("xaeros-world-map")
+    }
+}
 
 publishing {
     publications {

@@ -14,7 +14,7 @@ Create: WhatT v1.3.1
 
 ### Fixed:
 
-- Train right click menu will no longer appear if the player is selecting multiple chunks on map.
+- Train right click menu will no longer open if the player is selecting multiple chunks on map.
 
 ------------------------------------------------------
 Create: WhatT v1.3.0
