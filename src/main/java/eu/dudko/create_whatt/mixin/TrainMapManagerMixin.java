@@ -9,6 +9,8 @@ import eu.dudko.create_whatt.CreateWhaTTClient;
 import eu.dudko.create_whatt.config.CClient;
 import eu.dudko.create_whatt.config.WhattConfigs;
 import eu.dudko.create_whatt.foundation.ProfileManager;
+import eu.dudko.create_whatt.foundation.WhattData;
+import eu.dudko.create_whatt.foundation.data.StoredNames;
 import net.createmod.catnip.lang.LangBuilder;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.gui.GuiGraphics;
@@ -20,6 +22,7 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import java.time.Instant;
 import java.util.List;
 
 @Mixin(TrainMapManager.class)
@@ -33,15 +36,38 @@ public abstract class TrainMapManagerMixin {
         CClient config = WhattConfigs.client();
         if (!config.showOfflineOwners.get()) return;
 
-        if (trainEntry.ownerName.isBlank()) {
-            ProfileManager.Result ownerProfileResult = ProfileManager.INSTANCE.getProfileResult(train.owner);
+        String toSave = trainEntry.ownerName;
+
+        if (toSave.isBlank()) {
+            StoredNames.Entry stored = WhattData.STORED_NAMES.getEntry(train.owner);
+            Component component = null;
+            boolean shouldFetch = true;
+            if (stored != null) {
+                component = Component.literal(stored.name());
+                shouldFetch = stored.expires().isBefore(Instant.now());
+            }
+
+            if (shouldFetch) {
+                ProfileManager.Result ownerProfileResult = ProfileManager.INSTANCE.getProfileResult(train.owner);
+                if (ownerProfileResult.isSuccess()) {
+                    toSave = ownerProfileResult.playerName();
+                    assert toSave != null;
+                }
+                if (component == null) {
+                    component = ownerProfileResult.getName();
+                }
+            }
+
             boolean showIcon = config.showOfflineOwnerIcon.get();
             int color = config.offlineOwnerNameColor.get();
 
-            LangBuilder builder = CreateLang.translate("train_map.train_owned_by", ownerProfileResult.getName());
+            LangBuilder builder = CreateLang.translate("train_map.train_owned_by", component);
             if (showIcon) builder.add(Component.literal(" \uEF23"));
             builder.color(color);
             builder.addTo(output);
+        }
+        if (WhattConfigs.client().storeTrainOwnerNames.get() && !toSave.isBlank()) {
+            WhattData.STORED_NAMES.saveName(train.owner, toSave);
         }
     }
 

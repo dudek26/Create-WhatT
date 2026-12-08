@@ -15,7 +15,7 @@ Boolean isRelease = System.getenv("RELEASE_BUILD")?.toBoolean() ?: false
 // examples: 1.0.0-mc1.21.1, 1.1.0-mc1.21.1-b.21
 String buildNumber = System.getenv("GITHUB_RUN_NUMBER")
 
-version = "${mod_version}-mc${minecraft_version}" + (buildNumber != null && !isRelease ? "-b.${buildNumber}" : "")
+version = "${mod_version}-mc${minecraft_version}" + (buildNumber == null ? "-local" : isRelease ? "" : "-b.${buildNumber}")
 
 group = mod_group_id
 

@@ -2,6 +2,7 @@ package eu.dudko.create_whatt;
 
 import com.mojang.logging.LogUtils;
 import eu.dudko.create_whatt.config.WhattConfigs;
+import eu.dudko.create_whatt.foundation.WhattData;
 import net.minecraft.resources.ResourceLocation;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
@@ -16,6 +17,7 @@ public class CreateWhaTT {
 
     public CreateWhaTT(IEventBus eventBus, ModContainer container) {
         WhattConfigs.register(container);
+        WhattData.load();
     }
 
     public static ResourceLocation id(String key) {

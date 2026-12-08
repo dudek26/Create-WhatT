@@ -19,6 +19,11 @@ public class CClient extends ConfigBase {
 
     public final ConfigBool showTrainUuid = b(false, "showTrainUuid", Comments.showTrainUuid);
 
+    // data storage
+    public final ConfigGroup dataStorage = group(1, "dataStorage", Comments.dataStorage);
+    public final ConfigBool storeTrainOwnerNames = b(true, "storeTrainOwnerNames", Comments.storeTrainOwnerNames);
+    public final ConfigInt saveInterval = i(5, 1, "saveInterval", Comments.saveInterval);
+
     @Override
     public String getName() {
         return "client";
@@ -35,5 +40,11 @@ public class CClient extends ConfigBase {
         };
         static String showTrainUuid = "Show train ID on map.";
         static String trainMapTeleportYOffset = "Amount to add to train's Y coordinate when teleporting on map.";
+        static String dataStorage = "Configure your local data storage.";
+        static String[] storeTrainOwnerNames = new String[]{
+                "Stores train owner names in local storage. This option doesn't prevent API requests for offline train owner names, but allows to show the name before it gets fetched.",
+                "Run \"/whatt_client clear_stored_names\" to clear the storage."
+        };
+        static String[] saveInterval = new String[]{"Time between stored data is saved to disk.", "[in minutes]"};
     }
 }
