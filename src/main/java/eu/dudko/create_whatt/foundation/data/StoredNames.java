@@ -43,10 +43,8 @@ public class StoredNames {
 
     public void saveName(UUID uuid, String name) {
         if (!WhattConfigs.client().storeTrainOwnerNames.get()) return;
-        Entry old = entries.put(uuid, new Entry(name, Instant.now().plusSeconds(60 * 60 * 24 * 7)));
-        if (old == null || !Objects.equals(old.name, name)) {
-            WhattData.markDirty();
-        }
+        entries.put(uuid, new Entry(name, Instant.now().plusSeconds(60 * 60 * 24 * 7)));
+        WhattData.markDirty();
     }
 
     @Nullable
