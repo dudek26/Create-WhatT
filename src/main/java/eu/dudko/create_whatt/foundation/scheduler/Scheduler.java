@@ -22,6 +22,10 @@ public class Scheduler {
         times.put(id, 0);
     }
 
+    public boolean hasTask(ResourceLocation id) {
+        return tasks.containsKey(id) && times.containsKey(id);
+    }
+
     public void removeTask(ResourceLocation id) {
         tasks.remove(id);
         times.remove(id);

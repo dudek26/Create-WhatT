@@ -24,6 +24,9 @@ public class CClient extends ConfigBase {
     public final ConfigBool storeTrainOwnerNames = b(true, "storeTrainOwnerNames", Comments.storeTrainOwnerNames);
     public final ConfigInt saveInterval = i(5, 1, "saveInterval", Comments.saveInterval);
 
+	// data storage
+	public final ConfigGroup flowmeter = group(1, "flowmeter", Comments.flowmeter);
+
     @Override
     public String getName() {
         return "client";
@@ -46,5 +49,7 @@ public class CClient extends ConfigBase {
                 "Run \"/whatt_client clear_stored_names\" to clear the storage."
         };
         static String[] saveInterval = new String[]{"Time between stored data is saved to disk.", "[in minutes]"};
+
+		static String flowmeter = "Configure Flowmeter - train clog alerts.";
     }
 }

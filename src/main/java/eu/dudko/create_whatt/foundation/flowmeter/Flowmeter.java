@@ -11,12 +11,13 @@ import java.util.concurrent.ConcurrentHashMap;
 
 public class Flowmeter {
 
-    private static Map<UUID, FlowTrain> trackedTrains = new ConcurrentHashMap<>();
+	private static Map<UUID, TrainMapSync.TrainMapSyncEntry> trainData = Map.of();
+    private static final Map<UUID, FlowTrain> trackedTrains = new ConcurrentHashMap<>();
     private static boolean updating;
 
     public static void update() {
         if (isUpdating()) return;
-        Map<UUID, TrainMapSync.TrainMapSyncEntry> trains = new HashMap<>(TrainMapSyncClient.currentData);
+        Map<UUID, TrainMapSync.TrainMapSyncEntry> trains = new HashMap<>(trainData);
         Instant now = Instant.now();
         setUpdating(true);
 
@@ -52,7 +53,7 @@ public class Flowmeter {
                     UUID uuid = entry.getKey();
                     FlowTrain train = entry.getValue();
                     FlowTrain tracked = trackedTrains.get(uuid);
-                    if (tracked == null || train.getSignalState() != tracked.getSignalState()) {
+                    if (tracked == null || train.getSignalState() != tracked.getSignalState() || train.getPosition() != tracked.getPosition()) {
                         trackedTrains.put(uuid, train);
                     }
                 }
